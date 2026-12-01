@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Геленджик Арена — управление мероприятиями</title>
+  <meta name="description" content="Управление мероприятиями, сметами, оборудованием, схемами залов и актами для культурно-делового центра «Геленджик Арена».">
+  <meta name="theme-color" content="#1f2933">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">ГА</div>
+      <div>
+        <div class="brand-title">Геленджик Арена</div>
+        <div class="brand-subtitle">Управление мероприятиями и оборудованием</div>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Разделы приложения">
+      <button class="tab active" data-view="events" type="button">Мероприятия</button>
+      <button class="tab" data-view="estimate" type="button">Смета</button>
+      <button class="tab" data-view="equipment" type="button">Оборудование</button>
+      <button class="tab" data-view="halls" type="button">Залы</button>
+      <button class="tab" data-view="acts" type="button">Акты</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <section id="view-events" class="view active">
+      <div class="section-head">
+        <h1>Мероприятия</h1>
+        <p>Единая карточка мероприятия связывает смету, оборудование и схему зала.</p>
+      </div>
+
+      <div class="layout two-col">
+        <form id="event-form" class="panel">
+          <h2>Новое мероприятие</h2>
+
+          <label>
+            Название
+            <input name="title" type="text" required placeholder="Например: Деловой форум «Юг»">
+          </label>
+
+          <div class="grid-2">
+            <label>
+              Дата начала
+              <input name="start" type="date" required>
+            </label>
+            <label>
+              Дата окончания
+              <input name="end" type="date" required>
+            </label>
+          </div>
+
+          <label>
+            Зал
+            <select name="hallId" id="event-hall">
+              <option value="big">Большой зал</option>
+              <option value="small" selected>Малый зал-трансформер</option>
+            </select>
+          </label>
+
+          <label>
+            Схема рассадки
+            <select name="seating" id="event-seating"></select>
+          </label>
+
+          <button class="btn btn-primary" type="submit">Создать мероприятие</button>
+          <p id="events-message" class="message" role="status"></p>
+        </form>
+
+        <div>
+          <h2>Список мероприятий</h2>
+          <div id="events-list" class="cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-estimate" class="view">
+      <div class="section-head">
+        <h1>Смета и доступность оборудования</h1>
+        <p>Система проверяет наличие позиций на складе и предлагает альтернативы.</p>
+      </div>
+
+      <div class="panel">
+        <label>
+          Мероприятие
+          <select id="estimate-event"></select>
+        </label>
+
+        <form id="estimate-form" class="inline-form">
+          <label>
+            Оборудование
+            <select id="estimate-equipment"></select>
+          </label>
+          <button class="btn btn-primary" type="submit">Добавить в смету</button>
+        </form>
+
+        <p id="estimate-message" class="message" role="status"></p>
+        <div id="estimate-alternatives" class="alternatives"></div>
+
+        <div class="table-wrap">
+          <table id="estimate-table">
+            <thead>
+              <tr>
+                <th>Позиция</th>
+                <th>QR</th>
+                <th>Категория</th>
+                <th>Статус</th>
+                <th>Доступность</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-equipment" class="view">
+      <div class="section-head">
+        <h1>Оборудование и QR-учёт</h1>
+        <p>Выдача, возврат, ремонт и фиксация невозврата по QR-коду.</p>
+      </div>
+
+      <div class="layout two-col">
+        <div class="panel">
+          <h2>Операция по QR</h2>
+
+          <label>
+            QR-код
+            <input id="qr-input" type="text" autocomplete="off" placeholder="GA-LIGHT-001">
+          </label>
+
+          <label>
+            Мероприятие для выдачи
+            <select id="issue-event"></select>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="return-damaged">
+            Возврат с повреждением
+          </label>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="issue-by-qr" type="button">Выдать</button>
+            <button class="btn btn-secondary" id="return-by-qr" type="button">Вернуть</button>
+            <button class="btn btn-secondary" id="mark-repair" type="button">В ремонт</button>
+            <button class="btn btn-danger" id="mark-missing" type="button">Не возвращено</button>
+            <button class="btn btn-secondary" id="scan-qr" type="button">Сканировать камерой</button>
+          </div>
+
+          <video id="qr-video" class="qr-video" playsinline muted hidden></video>
+          <p id="equipment-message" class="message" role="status"></p>
+        </div>
+
+        <div>
+          <div class="toolbar">
+            <label>
+              Фильтр
+              <select id="equipment-filter">
+                <option value="all">Все</option>
+                <option value="warehouse">На складе</option>
+                <option value="issued">Выдано</option>
+                <option value="repair">В ремонте</option>
+                <option value="missing">Не возвращено</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table id="equipment-table">
+              <thead>
+                <tr>
+                  <th>QR</th>
+                  <th>Наименование</th>
+                  <th>Категория</th>
+                  <th>Статус</th>
+                  <th>Мероприятие</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-halls" class="view">
+      <div class="section-head">
+        <h1>Электронные схемы залов</h1>
+        <p>Выбор типа рассадки и автоматическое формирование задания технической службе.</p>
+      </div>
+
+      <div class="panel">
+        <div class="grid-3">
+          <label>
+            Зал
+            <select id="hall-select"></select>
+          </label>
+          <label>
+            Схема
+            <select id="seating-select"></select>
+          </label>
+          <label>
+            Мероприятие
+            <select id="hall-event-select"></select>
+          </label>
+        </div>
+
+        <button class="btn btn-primary" id="generate-hall-task" type="button">
+          Сформировать задание технической службе
+        </button>
+
+        <p id="hall-message" class="message" role="status"></p>
+        <div id="hall-scheme" class="hall-scheme"></div>
+        <p id="hall-task" class="task-text"></p>
+      </div>
+    </section>
+
+    <section id="view-acts" class="view">
+      <div class="section-head">
+        <h1>Акты и сверка возврата</h1>
+        <p>Автоматическая фиксация повреждений, невозврата и расхождений по мероприятию.</p>
+      </div>
+
+      <div class="panel">
+        <label>
+          Мероприятие
+          <select id="act-event-select"></select>
+        </label>
+
+        <button class="btn btn-primary" id="reconcile-btn" type="button">
+          Сформировать акт сверки
+        </button>
+
+        <p id="acts-message" class="message" role="status"></p>
+        <div id="acts-list" class="cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

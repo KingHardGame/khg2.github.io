@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Геленджик Арена — управление мероприятиями",
+  "short_name": "Геленджик Арена",
+  "description": "Управление мероприятиями, сметами, оборудованием, схемами залов и актами культурно-делового центра «Геленджик Арена».",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f6",
+  "theme_color": "#1f2933",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
